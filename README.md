@@ -301,7 +301,7 @@ Each repository prints a header such as `== pynxtools-em  (profile: pynxtools-em
 The [`pynxtools-unification/`](pynxtools-unification/) folder prepares the move of every plugin reader onto a common `MultiFormatReader` architecture:
 
 - [`FINDINGS.md`](pynxtools-unification/FINDINGS.md): architecture review of the core (`BaseReader`, `MultiFormatReader`), an overview matrix, per-plugin findings, cross-cutting issues (duplicated code, file-format checking, hard-coding, ELN handling, resource usage, packaging) and a bug list by severity.
-- [`IMPLEMENTATION_PLAN.md`](pynxtools-unification/IMPLEMENTATION_PLAN.md): a phased plan (safety net, quick bug fixes, core parser framework, `MultiFormatReader` v2, one config language, plugin migrations). Phase 0 is the baseline below.
+- [`IMPLEMENTATION_PLAN.md`](pynxtools-unification/IMPLEMENTATION_PLAN.md): a phased plan (safety net, quick bug fixes, core parser framework, `MultiFormatReader` v2, one config language, plugin migrations). Phase 0 is the baseline below. Status on 2026-12-08: Phases 0 to 2 are done (Phase 2 released in pynxtools 0.17.0), Phase 3 is coded with its last four PRs in review, and Phase 4 comes next. Each phase in the plan has a status section with its issues and PRs.
 
 ### Baseline
 
