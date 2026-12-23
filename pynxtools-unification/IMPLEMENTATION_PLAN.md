@@ -24,8 +24,8 @@ This plan builds on [FINDINGS.md](FINDINGS.md). IDs such as **C3**, **B5** or **
 | 0 | Safety net: pre-redesign baseline of outputs and resources (done) | all | — |
 | 1 | Quick bug fixes (no architecture change) (done, see the Result column) | all | 0 |
 | 2 | Core: parser framework (`FileProbe`, `FileParser`, versioning, registry) (done, released in pynxtools 0.17.0) | pynxtools | 0 |
-| 3 | Core: MFR v2 (dispatch, config precedence, ELN, finalize, entries, kwargs) (code done, last PRs in review, see the Phase 3 status) | pynxtools | 2 |
-| 4 | Core: config language unification and validation (next, right after Phase 3) | pynxtools | 3 |
+| 3 | Core: MFR v2 (dispatch, config precedence, ELN, finalize, entries, kwargs) (done, see the Phase 3 status) | pynxtools | 2 |
+| 4 | Core: config language unification and validation (done, see the Phase 4 status) | pynxtools | 3 |
 | 5 | Plugin migrations (ordered by effort) | plugins | 3 (and 4 for apm, em, microstructure, spm) |
 | 6 | Resource optimisation | pynxtools + plugins | 2–5 |
 | 7 | Governance: conformance tests, template, docs, pins | all | 5 |
@@ -227,11 +227,11 @@ Plugins may subclass it (xps keeps an xarray-backed `ParsedSpectrum(ParsedData)`
 
 ---
 
-## Phase 3: `MultiFormatReader` v2 (in pynxtools)
+## Phase 3: `MultiFormatReader` v2 (in pynxtools) (done)
 
 All changes are backwards compatible: existing `self.extensions` dicts keep working.
 
-**Status (2026-12-08):** all steps are coded except 3.7 profiling. Each PR had no unintended output change in the baseline.
+**Status (2026-12-10):** all steps are merged. Each PR had no unintended output change in the baseline. Not done, and moved to later phases: 3.7 checksums and filling time (Step 6.3), 3.9 `overwrite_keys` docs and the xps "multiple extensions" heuristic (Step 5.1).
 
 | Step | Issue | PR | State |
 |---|---|---|---|
@@ -242,12 +242,15 @@ All changes are backwards compatible: existing `self.extensions` dicts keep work
 | 3.4 default lookups | [#923](https://github.com/FAIRmat-NFDI/pynxtools/issues/923) | [#924](https://github.com/FAIRmat-NFDI/pynxtools/pull/924) | merged |
 | 3.5 parser options | [#926](https://github.com/FAIRmat-NFDI/pynxtools/issues/926) | [#927](https://github.com/FAIRmat-NFDI/pynxtools/pull/927) | merged |
 | 3.10 housekeeping | [#929](https://github.com/FAIRmat-NFDI/pynxtools/issues/929) | [#930](https://github.com/FAIRmat-NFDI/pynxtools/pull/930) | merged |
-| 3.6 `finalize()` and `/@default` | [#936](https://github.com/FAIRmat-NFDI/pynxtools/issues/936) | [#937](https://github.com/FAIRmat-NFDI/pynxtools/pull/937) | in review |
-| 3.7 provenance | [#939](https://github.com/FAIRmat-NFDI/pynxtools/issues/939) | [#940](https://github.com/FAIRmat-NFDI/pynxtools/pull/940) (on #937) | in review |
-| 3.8 entry names | [#942](https://github.com/FAIRmat-NFDI/pynxtools/issues/942) | [#943](https://github.com/FAIRmat-NFDI/pynxtools/pull/943) (on #940) | in review |
-| 3.9 `verbose` option | [#938](https://github.com/FAIRmat-NFDI/pynxtools/issues/938) | [#944](https://github.com/FAIRmat-NFDI/pynxtools/pull/944) (on #943) | in review |
+| 3.6 `finalize()` and `/@default` | [#936](https://github.com/FAIRmat-NFDI/pynxtools/issues/936) | [#937](https://github.com/FAIRmat-NFDI/pynxtools/pull/937) | merged |
+| 3.7 provenance | [#939](https://github.com/FAIRmat-NFDI/pynxtools/issues/939) | [#940](https://github.com/FAIRmat-NFDI/pynxtools/pull/940) | merged |
+| 3.8 entry names | [#942](https://github.com/FAIRmat-NFDI/pynxtools/issues/942) | [#943](https://github.com/FAIRmat-NFDI/pynxtools/pull/943) | merged |
+| 3.9 `verbose` option | [#938](https://github.com/FAIRmat-NFDI/pynxtools/issues/938) | [#944](https://github.com/FAIRmat-NFDI/pynxtools/pull/944) | merged |
+| don't load xarray on import (found in the Phase 3 baseline) | [#946](https://github.com/FAIRmat-NFDI/pynxtools/issues/946) | [#947](https://github.com/FAIRmat-NFDI/pynxtools/pull/947) | merged |
 
-The last four PRs are stacked: each one's base branch is the one before it, so they are reviewed and merged in order. Open follow-ups: [#917](https://github.com/FAIRmat-NFDI/pynxtools/issues/917) (let the user choose the parser when several accept a file) and [#935](https://github.com/FAIRmat-NFDI/pynxtools/issues/935) (should a `.json` input still count as a config file). ELN parser options ([#928](https://github.com/FAIRmat-NFDI/pynxtools/issues/928)) were dropped, see Step 3.5.
+**Phase 3 baseline (10 Dec 2026):** the full baseline after Phase 3 (all packages except apm, on the #947 branch) is `baseline_20261210_123530_phase3_done`, the reference for Phase 4. Compared with the Phase 2 reference, every difference was intended: the new `conversion` group in all MFR plugins (3.7), a root `/@default` in xas and igor (3.6), no more broken-link warnings in the pynxtools examples (3.8), and xps link changes from #826. The same run found that importing the MFR loaded xarray (0.5 s and 35 MB more per igor, raman and xrd conversion); #947 fixes this.
+
+Open follow-ups: [#945](https://github.com/FAIRmat-NFDI/pynxtools/issues/945) (warn when `@default` names a group that doesn't exist), [#917](https://github.com/FAIRmat-NFDI/pynxtools/issues/917) (let the user choose the parser when several accept a file) and [#935](https://github.com/FAIRmat-NFDI/pynxtools/issues/935) (should a `.json` input still count as a config file). ELN parser options ([#928](https://github.com/FAIRmat-NFDI/pynxtools/issues/928)) were dropped, see Step 3.5.
 
 **Release:** there is no release after Phase 3 alone. Phase 4 builds on develop and only touches core, so one pynxtools release will contain Phases 3 and 4. The plugins then update their reference files once and Phase 5 starts. Plugins that use the MFR will see new lines in their reference logs: the new `/@default` (xas, igor, from 3.6) and the provenance group (all, from 3.7).
 
@@ -306,7 +309,7 @@ Configs are loaded with `importlib.resources`, never with `Path(__file__)` strin
 
 **Old top-level options (decided 4 Dec 2026, #927 review):** old params files have parser options at the top level, e.g. xps `remove_align: True`. Until the migration is done, the MFR also takes a top-level keyword (params file or Python) as a parser option if one of its parsers knows it; `parser-options` wins if both are given. It logs a deprecation warning that points to `parser-options`. Each plugin updates its example params files and docs in its Phase 5 step. Cleanup: see the note after Step 5.10.
 
-### Step 3.6: `finalize()` hook and standard post-steps
+### Step 3.6: `finalize()` hook and standard post-steps (done)
 **Issue:** C5. Four plugins override `read()` only to post-edit the template, and every override drops kwargs.
 **How:** add `finalize(template) -> None`, called after `fill_from_config`. Standard post-steps move into MFR and are switchable by class attributes:
 - ~~`unused_metadata_group: str | None`: writes `ParsedData.unused` to `/ENTRY[e]/COLLECTION[<group>]/...` (the raman feature, now available to all).~~ Dropped (4 Dec 2026), see below.
@@ -321,16 +324,16 @@ Configs are loaded with `importlib.resources`, never with `Path(__file__)` strin
 - Answered in review (4 Dec 2026): unknown units (not known to pint) only give a warning, never an error, as in the validator and the NOMAD parser; core adds no unit check of its own. Unused metadata is ignored in core: no `unused_metadata_group`, no INFO line (it would crowd the output). raman may keep its own feature in its `finalize`. A future `verbose` option could group such messages together with the "no value found for this config key" messages (`suppress_warning`), see Step 3.9.
 - Bugs found: xas, xps and xrd call `super().read(..., suppress_warning=True)` and lose all other kwargs. `suppress_warning` becomes a class attribute.
 
-**Done in core (#937, in review):** `finalize(template)` is the last step of `read()`; plugins override it and call `super().finalize(template)` first. Root `/@default` as decided above.
+**Done in core (#937, merged):** `finalize(template)` is the last step of `read()`. Plugins override it and call `super().finalize(template)` **last**, after their own changes (changed in the #937 review). Root `/@default` as decided above.
 
 After this step, `read()` is **final**: plugins must not override it. This is enforced by a conformance test (Step 7.1).
 
-### Step 3.7: Provenance and profiling
+### Step 3.7: Provenance and profiling (done, except profiling)
 **Issue:** four layouts for "which program and version produced this" (§5.1).
 **How:** MFR writes one standard block, configurable through the `provenance_path` class attribute, containing: plugin distribution name and version (from `importlib.metadata` using the module's distribution), pynxtools version, parser class and detected file version per input, the config file used, input file names, and optional checksums (Step 6.3) and filling time. apm, em, microstructure and ellips drop their own code.
-**Done in core (#940, in review):** `finalize` writes `/ENTRY[<name>]/PROCESS[conversion]` (`NXprocess`) into every entry with values: `program` and `version` of the plugin, the pynxtools version and config file name under `PARAMETERS[parameters]`, and one `NOTE[input_file_<n>]` per input file (which parser read it, which file version it found). Nothing is added if the config already fills the group; `provenance_group = None` switches it off. `/ENTRY/program_name` is not used, because plugins already use it for the measurement software. `ReaderTest` ignores the version values, which change with each release. **Not done yet:** checksums (Step 6.3) and filling time (profiling).
+**Done in core (#940, merged):** `finalize` writes `/ENTRY[<name>]/PROCESS[conversion]` (`NXprocess`) into every entry with values: `program` and `version` of the plugin, the pynxtools version and config file name under `PARAMETERS[parameters]`, and one `NOTE[input_file_<n>]` per input file (which parser read it, which file version it found). Nothing is added if the config already fills the group; `provenance_group_name = None` switches it off (renamed in the #940 review). The program name and version come from `BaseReader.program_info`, which `get_reader` sets from the entry point that provided the reader (#940 review), instead of searching the installed packages later. `/ENTRY/program_name` is not used, because plugins already use it for the measurement software. `ReaderTest` ignores the version values, which change with each release. **Moved to Step 6.3:** checksums and filling time (profiling).
 
-### Step 3.8: Entry-name handling in the core
+### Step 3.8: Entry-name handling in the core (done)
 **Issue:** a skeleton `/ENTRY[entry]/` is left behind when readers use real entry names (§2.3, xas workaround), and `entry`/`entry1` are hard-coded (§5.3).
 **How:**
 - `transfer_data_into_template` passes the NXDL template to the reader, and MFR **re-keys** NXDL default entries for each name from `get_entry_names()` before filling. It drops any `ENTRY[entry]` skeleton key that no entry claims.
@@ -342,15 +345,15 @@ After this step, `read()` is **final**: plugins must not override it. This is en
 - Expect small baseline diffs for xas: its entries may gain NXDL default links they don't have today. Check each one; they should be improvements.
 - Plugin follow-up after this step: xas deletes its cleanup loop (lines 277-280) and its `read()` override.
 - With `get_entry_names()` coming from the parsers, hard-coded root `/@default: "entry"` (raman, xrd, ellips, mpes) would point to a missing entry. 3.6 covers this: core sets `/@default` to the first entry if nothing set it.
-- **Done in core (#943, in review):** the broken NXDL links under the placeholder `entry` are removed at the start of `read()` (links from the config still work), `setup_template` and `post_process` can use `/ENTRY/` keys, entry names are asked for after `post_process` (igor only knows them then), and unknown ELN entries give a warning. No plugin output changes.
+- **Done in core (#943, merged):** links from the NXDL are no longer put into the template at all: `generate_template_from_nxdl` leaves them empty, because their targets are NeXus class paths (e.g. `/NXentry/energy`) that can never be written (changed in the #943 review; the first version deleted them in `read()`). Links from the config still work. Also: `setup_template` and `post_process` can use `/ENTRY/` keys, entry names are asked for after `post_process` (igor only knows them then), and unknown ELN entries give a warning. No plugin output changes.
 - **Warn about ELN sections for unknown entries** (added 3 Dec 2026, from the #920 review). Since 3.3, ELN values apply to every entry, and a section `ENTRY[<name>]:` overrides one entry. If the name is mistyped, e.g. `ENTRY[entyr_2]:`, that section is silently never used and the entry quietly gets the value for all entries. Once `get_entry_names()` is known, log a warning for every `ENTRY[<name>]` in `self.eln_data` that is not one of the entry names, e.g. "The ELN file has values for entry entyr_2, but there is no such entry." Test it with a mistyped name and with a correct one (no warning).
 
-### Step 3.9: Kwargs and warnings
+### Step 3.9: Kwargs and warnings (done, except `overwrite_keys`)
 - `BaseReader.read(..., **kwargs)` (Step 1.4 made permanent).
 - Retire the `suppress_warning` kwarg. Missing config values are collected and reported **once** as a summary at INFO, plus at WARNING for keys marked required in the NXDL. Plugins no longer hard-code `True` (C10).
 - Idea from the 3.6 review (4 Dec 2026): one `verbose` option for such INFO messages (missing config values, maybe unused metadata), so the normal converter output stays short. Decided on 7 Dec 2026: off by default; unused metadata stays on the parsed entry and is never stored in the NeXus file or NOMAD by default. Separate issue [#938](https://github.com/FAIRmat-NFDI/pynxtools/issues/938), not part of #936.
-- **Done in core (#944, in review):** `verbose` option (`pynx convert --verbose`, `verbose: true` in the params file, `convert(..., verbose=True)`), off by default. Without it, config keys with no value give one summary line; with it, each key is listed, plus metadata no config key used. Most validation INFO messages only show with `verbose`; warnings always show. `suppress_warning` does nothing now and gives a `DeprecationWarning`. xas, xps and xrd drop unknown kwargs in their own `read()`, so `--verbose` reaches them only after their Phase 5 step. Phase 5 raman: its `COLLECTION[unused_rod_keys]` should probably become opt-in.
-- `overwrite_keys` becomes an explicit kwarg with documented semantics. Remove the "multiple extensions" heuristic in xps.
+- **Done in core (#944, merged):** `verbose` option (`pynx convert --verbose`, `verbose: true` in the params file, `convert(..., verbose=True)`), off by default. Without it, config keys with no value give one summary line; with it, each key is listed, plus metadata no config key used. During conversion, all validation warnings and INFO messages are shown, except one: a value outside an open enumeration that is marked as custom only shows with `verbose` (changed in the #944 review; the first version hid most INFO messages). `pynx validate` shows everything. `suppress_warning` does nothing now and gives a `DeprecationWarning`. xas, xps and xrd drop unknown kwargs in their own `read()`, so `--verbose` reaches them only after their Phase 5 step. Phase 5 raman: its `COLLECTION[unused_rod_keys]` should probably become opt-in.
+- `overwrite_keys` becomes an explicit kwarg with documented semantics. Remove the "multiple extensions" heuristic in xps. **Moved to Step 5.1** (not done in Phase 3).
 
 ### Step 3.10: Core housekeeping (done)
 - Cache `get_reader` results (`functools.lru_cache`) and look up built-ins first, then entry points, without exception-driven control flow. **Changed from the first plan:** built-ins stay first, so a plugin cannot silently replace a built-in reader such as `multi`.
@@ -359,7 +362,26 @@ After this step, `read()` is **final**: plugins must not override it. This is en
 
 ---
 
-## Phase 4: One config language
+## Phase 4: One config language (done)
+
+**Status (2026-12-22):** all steps are merged. No plugin output changed except where intended (see the Phase 4 baseline below). There is no release yet: one pynxtools release with Phases 3 and 4 follows after Christmas.
+
+| Step | Issue | PR | State |
+|---|---|---|---|
+| 4.1a values with a unit converted to the unit in the config | [#948](https://github.com/FAIRmat-NFDI/pynxtools/issues/948) | [#951](https://github.com/FAIRmat-NFDI/pynxtools/pull/951) | merged |
+| 4.1b formulas (`@formula:`), with `convert_units`, `parse_datetime` (also unix times), lists and units read from the data | [#521](https://github.com/FAIRmat-NFDI/pynxtools/issues/521) | [#953](https://github.com/FAIRmat-NFDI/pynxtools/pull/953) | merged |
+| 4.1c validation converts values to the NeXus type where that is safe (only during conversion, never when checking an existing file) | [#955](https://github.com/FAIRmat-NFDI/pynxtools/issues/955) | [#956](https://github.com/FAIRmat-NFDI/pynxtools/pull/956) | merged |
+| 4.2 `pynx convert validate-config` and `pynxtools.testing.config_check.assert_valid_config` | [#961](https://github.com/FAIRmat-NFDI/pynxtools/issues/961) | [#962](https://github.com/FAIRmat-NFDI/pynxtools/pull/962) | merged |
+| 4.3a converter for spm nested configs (`convert_nested_config`) | [#963](https://github.com/FAIRmat-NFDI/pynxtools/issues/963) | [#964](https://github.com/FAIRmat-NFDI/pynxtools/pull/964) | merged |
+| 4.3b converter for em functor configs (`convert_functor_configs`) | [#967](https://github.com/FAIRmat-NFDI/pynxtools/issues/967) | [#968](https://github.com/FAIRmat-NFDI/pynxtools/pull/968) | merged |
+| bug found on the way: a text with `@` inside (e.g. an email) was read as a lookup | [#965](https://github.com/FAIRmat-NFDI/pynxtools/issues/965) | [#966](https://github.com/FAIRmat-NFDI/pynxtools/pull/966) | merged |
+
+Both converters are marked as deprecated in their module docstring: they exist only to move spm and em to the MFR and are removed afterwards. Joining text lists (3 `operation_mode` keys in em) and time stamps that need more than `parse_datetime` stay in Python.
+
+**Phase 4 baseline (23 Dec 2026):** `baseline_20261223_094346_phase4_done` (10 packages: pynxtools and all plugins except apm and microstructure; pynxtools develop `cfd56796`, definitions `7147b02d`) is the reference for Phase 5. Compared with `baseline_20261210_123530_phase3_done`, only two things changed: the link to the NeXus definitions in `definition/@URL` (definitions bump [#971](https://github.com/FAIRmat-NFDI/pynxtools/pull/971)), and raman `identifier_entry`, which is now stored as text as NXraman asks (4.1c). Its value is still `'1000679.0'`, because raman turns every value into a float; that is fixed in Step 5.4. The plugin test failures are the same as after Phase 3 (reference logs without the new `conversion` group). `compare_baselines.py` now treats `/<entry>/conversion/version` as volatile, because it changes with every plugin commit.
+
+**Phase 5 before the release:** every plugin's pytest CI installs pynxtools from develop, so Phase 5 PRs can be built and tested before the release. Only the check against the released pynxtools fails until then; after the release each PR gets a last commit that raises the pin.
+
 
 **Issue:** four mapping languages (§1.3). apm and em functor dicts and spm nested JSON exist because the MFR config lacks unit conversion, type casting, defaults and vector assembly.
 
@@ -387,6 +409,8 @@ Keep the flat JSON (with the nested-JSON flattening already supported by `flatte
 | Timestamps with time zone (em `timestamp_functor`) | handled in the parser (`post_process`), no config syntax |
 
 Implement the conversion as small, separately tested functions, so that `fill_from_config` stays simple.
+
+**Split (10 Dec 2026):** 4.1a = values that carry a unit (a lookup that returns a `pint.Quantity` is converted to the unit in `field/@units`; plain numbers stay as they are). 4.1b = `@formula` with unit conversion, building on the old draft ([#524](https://github.com/FAIRmat-NFDI/pynxtools/pull/524), issue [#521](https://github.com/FAIRmat-NFDI/pynxtools/issues/521)), because formulas and unit conversion are wanted in core together (along the lines of `@formula.convert_units(m, nm)`). The draft evaluates config text with `eval()`, which is unsafe for configs that users upload, so 4.1b uses a small safe evaluator instead (only numbers, config lookups and a fixed list of functions). The exact syntax is agreed with the draft's author before coding. 4.1c = types in the validation.
 
 ### Step 4.2: Config validation
 - New CLI command `pynx validate-config <config.json> --nxdl NXxyz [--reader xyz]` (its own command, not part of `pynx validate`).

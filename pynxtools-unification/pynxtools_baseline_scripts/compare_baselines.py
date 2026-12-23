@@ -60,6 +60,8 @@ DEFAULT_IGNORE = [
     # any "version" attribute or *_version field (program / library versions)
     r"/@version$",
     r"(^|/)[^/]*_version$",
+    # plugin version in the conversion group, e.g. 0.5.1.dev3+g1a2b3c4, changes with every plugin commit
+    r"(^|/)conversion/version$",
     # run-time profiling written by some readers (e.g. em, apm)
     r"(^|/)profiling(/|$)",
     r"_elapsed_time$",
